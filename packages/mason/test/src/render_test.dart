@@ -35,6 +35,32 @@ void main() {
       expect(input.render(<String, dynamic>{}), equals(expected));
     });
 
+    group('preserves backslashes in variable values', () {
+      test('backslash before a non-ASCII character', () {
+        const value = r'C:\Users\Émile';
+        expect(
+          '{{{v}}}'.render(<String, dynamic>{'v': value}),
+          equals(value),
+        );
+      });
+
+      test('backslash before a newline', () {
+        const value = 'docker run \\\n  my-image';
+        expect(
+          '{{{v}}}'.render(<String, dynamic>{'v': value}),
+          equals(value),
+        );
+      });
+
+      test('escaped variable preserves backslashes', () {
+        const value = r'a\b\Ü';
+        expect(
+          '{{v}}'.render(<String, dynamic>{'v': value}),
+          equals(value),
+        );
+      });
+    });
+
     group('partials', () {
       test('resolve outputs correct template', () {
         const name = 'header';

@@ -3,15 +3,28 @@ import 'dart:convert';
 import 'package:mason/mason.dart';
 import 'package:mustache_template/mustache_template.dart';
 
-final _newlineInRegExp = RegExp(r'(\\\r\n|\\\r|\\\n)');
+/// Sentinel used to protect newlines and non-ASCII characters in the template
+/// from the mustache renderer (which would otherwise strip newlines around
+/// standalone section tags). It is prepended to those characters before
+/// rendering and removed afterwards.
+///
+/// A NUL character is used rather than a backslash because it never appears in
+/// text templates. A backslash can legitimately appear in a substituted
+/// variable value (e.g. a Windows path such as `C:\Users\Émile`), and using it
+/// as the marker caused `_sanitizeOutput` to strip a value's own backslash
+/// whenever it preceded a newline or non-ASCII character.
+const _escape = '\u0000';
+
+final _newlineInRegExp = RegExp('($_escape\r\n|$_escape\r|$_escape\n)');
 final _newlineOutRegExp = RegExp(r'(\r\n|\r|\n)');
-final _unicodeInRegExp = RegExp(r'\\[^\x00-\x7F]');
+final _unicodeInRegExp = RegExp('$_escape[^\x00-\x7F]');
 final _unicodeOutRegExp = RegExp(r'[^\x00-\x7F]');
 
 String _sanitizeInput(String input) {
   return input.replaceAllMapped(
     RegExp('${_newlineOutRegExp.pattern}|${_unicodeOutRegExp.pattern}'),
-    (match) => match.group(0) != null ? '\\${match.group(0)}' : match.input,
+    (match) =>
+        match.group(0) != null ? '$_escape${match.group(0)}' : match.input,
   );
 }
 
