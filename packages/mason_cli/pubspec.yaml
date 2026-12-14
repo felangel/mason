@@ -15,7 +15,7 @@ environment:
 dependencies:
   args: ^2.5.0
   checked_yaml: ^2.0.3
-  cli_completion: ^0.6.0
+  cli_completion: ">=0.6.0 <0.8.0"
   mason: ^0.1.0
   mason_api: ^0.1.0
   meta: ^1.15.0
