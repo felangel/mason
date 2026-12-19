@@ -1112,6 +1112,24 @@ void main() {
     });
 
     group('.chooseOne', () {
+      test('enter returns null when the selected choice is null', () {
+        TerminalOverrides.runZoned(
+          () => IOOverrides.runZoned(
+            () {
+              final actual = Logger().chooseOne<String?>(
+                'Pick a value',
+                choices: [null, 'a'],
+                display: (value) => value ?? 'None',
+              );
+              expect(actual, isNull);
+            },
+            stdout: () => stdout,
+            stdin: () => stdin,
+          ),
+          readKey: () => KeyStroke.control(ControlCharacter.ctrlM),
+        );
+      });
+
       test('throws NoTerminalAttachedError when no terminal is attached', () {
         when(() => stdout.hasTerminal).thenReturn(false);
         IOOverrides.runZoned(

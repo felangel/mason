@@ -348,8 +348,7 @@ class Logger {
 
     writeChoices();
 
-    T? result;
-    while (result == null) {
+    while (true) {
       final key = _readKey();
       final isArrowUpOrKKey =
           key.controlChar == ControlCharacter.arrowUp || key.char == 'k';
@@ -378,15 +377,12 @@ class Logger {
             styleDim.wrap(lightCyan.wrap(resolvedDisplay(choices[index]))),
           );
 
-        result = choices[index];
-        break;
+        return choices[index];
       }
 
       _clearChoices(linesToClear);
       writeChoices();
     }
-
-    return result!;
   }
 
   /// Prompts user with [message] to choose zero or more values
